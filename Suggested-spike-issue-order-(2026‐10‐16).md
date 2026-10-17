@@ -1,11 +1,20 @@
-### Suggested order
+#### Ready:
+- The technical risks are verified: the JPEG export pipeline (spike 001), Photo Picker and gallery save (spike 002), and background rendering (spike 003).
+- ADR-0001 to 0006, 0010 and 0011 are Accepted, except that 0006 only becomes Accepted when PR #13 merges.
+- The monorepo scaffold and CI exist: app/, packages/sheet_engine, and GitHub Actions.
 
-1. #1, JPEG export. Items 1–8 can be done in a day. Item 9 (the print) can run alongside the other spikes.
-1. #3 and #4, the EXIF/Photo Picker and gal spikes. They are small, independent of #1, and both use the same exif_spike app. Do them together in one sitting. #3 matters because ADR-0004 stores the capture date, and the date may turn out to be nullable. #3 is the bigger of the two, since it also covers the 50 MP and bulk-import tests that decide whether the isolate downscale in ADR-0004 stays.
-1. #5, the background-service spike. Its own text says to run it after the app skeleton exists and #1 has settled the render path. It's also the largest and the riskiest.
-1. #2, printer calibration. Don't build it. Make the decision after #1 item 9, then close it or write an ADR.
+#### Not ready, in order of importance:
+1. PR #13 is open. It's what flips ADR-0006 to Accepted, so merge it first.
+2. ADR-0007, ADR-0008 and ADR-0009 are still Proposed.
+   - ADR-0007 (tooling, Flutter pinning, codegen): the CI pipeline has already run, since ADR-0011 was verified end to end with the v0.0.2 dry run. Its "no pipeline has run" status looks stale.
+   - ADR-0008 (state machine) declares a dependency on ADR-0006, which is now resolved.
+   - ADR-0009 (data model) has never been accepted.
+   - These cover the state machine and schema that the code will implement, so I'd review and accept them before writing the data layer.
+3. The app is still the skeleton. app/lib/main.dart and sheet_engine.dart are the only source files, so there is no code to conflict with.
+4. docs/requirements.md has an "Open questions" section (§6) and "Gaps noted in the source" (§7). I haven't read them in this session. Any unresolved item there could change scope, so I should check them first.
 
-### Two things to know
-
-- #1 has a doc-cleanup section that isn't blocked by the spike, covering the layout_core → sheet_engine rename and the isolate claim at ADR-0001:14. It can go in a separate small PR now.
-- #3 and #4 are cheap to do together, but doing them before #1 doesn't unblock anything. I'd only put them first if you want quick wins while waiting on the printer for #1.
+#### Proposed order:
+- First, merge #13 and tidy ADR-0007 and ADR-0008's statuses.
+- Second, go through requirements §6 and §7 and ADR-0009 with you.
+- Third, build sheet_engine (the pure Dart layout and packing logic) with TDD. It has no dependency on the device, so it's the safest start.
+- The data layer, the generation controller and the UI come after that, and the S25 system tests come once the MVP runs.
